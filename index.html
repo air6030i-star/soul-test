@@ -36,6 +36,16 @@
     .su-nav-link.active{color:#F6F1E8;background:rgba(246,241,232,0.08)}
     .su-nav-cta{background:linear-gradient(135deg,#B24A9B,#A43C8D);color:white!important;padding:7px 16px;border-radius:20px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:.04em;transition:opacity .2s}
     .su-nav-cta:hover{opacity:.85}
+    /* 2026-11-21 soul-test-result-portaly：手機頂欄連結原本整排隱藏，改收進「選單」 */
+    .su-nav-more{display:none;position:relative}
+    .su-nav-more summary{list-style:none;cursor:pointer;color:#F6F1E8;font-size:12px;letter-spacing:.06em;padding:7px 12px;min-height:32px;box-sizing:border-box;border:1px solid rgba(246,241,232,0.25);border-radius:20px;white-space:nowrap}
+    .su-nav-more summary::-webkit-details-marker{display:none}
+    .su-nav-more[open] summary{background:rgba(246,241,232,0.08)}
+    .su-nav-menu{position:absolute;right:0;top:calc(100% + 12px);min-width:180px;display:flex;flex-direction:column;padding:6px;background:#20283A;border:1px solid rgba(246,241,232,0.12);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.35)}
+    .su-nav-menu a{color:#F6F1E8;text-decoration:none;font-size:14px;letter-spacing:.04em;padding:12px 14px;border-radius:8px}
+    .su-nav-menu a:hover{background:rgba(246,241,232,0.06)}
+    /* 原本 481–約 760px 頂欄連結會擠出畫面、品牌字被擠成直排（線上 770d962 實測），900px 以下一律改用選單 */
+    @media(max-width:900px){.su-nav-link.hide-sm{display:none}.su-nav-more{display:block}}
     @media(max-width:480px){.su-nav-link.hide-sm{display:none}.su-nav-cta{padding:6px 12px;font-size:12px}}
     button,select{touch-action:manipulation;-webkit-appearance:none}
     input,select,textarea{font-size:16px!important}
@@ -254,7 +264,18 @@
     <a href="https://work.souluniverse.app" class="su-nav-link hide-sm">職場指南</a>
     <a href="https://love.souluniverse.app" class="su-nav-link hide-sm">情感指南</a>
     <a href="https://mingli.souluniverse.app" class="su-nav-link hide-sm">命理排盤</a>
+    <a href="https://portaly.cc/souluniverse" class="su-nav-link hide-sm" target="_blank" rel="noopener">Portaly 商店</a>
     <a href="index.html" class="su-nav-cta">免費測驗 →</a>
+    <details class="su-nav-more">
+      <summary>選單</summary>
+      <nav class="su-nav-menu" aria-label="靈魂宇宙選單">
+        <a href="https://parenting.souluniverse.app">親子指南</a>
+        <a href="https://work.souluniverse.app">職場指南</a>
+        <a href="https://love.souluniverse.app">情感指南</a>
+        <a href="https://mingli.souluniverse.app">命理排盤</a>
+        <a href="https://portaly.cc/souluniverse" target="_blank" rel="noopener">Portaly 商店</a>
+      </nav>
+    </details>
   </div>
 </nav>
 
@@ -1316,11 +1337,55 @@ function SoulApp() {
             <button onClick={()=>setShowShare(true)} className="bh" style={B("linear-gradient(135deg,#F472B6,#8B7CF6)",{marginBottom:8,color:"#0b0716"})}>🎴 分享我的靈魂原型</button>
             {/* 每日靈語中心入口暫時隱藏（B＋：該頁為子型內容，功能保留）：<button onClick={()=>setPage("daily")}> 🌙 進入我的每日靈語中心</button> */}
             <div style={{width:"100%",marginTop:8,marginBottom:8}}>
-              {/* ── 加 LINE：領延伸解讀（2026-09-05 加）──
-    位置刻意放在四個產品連結「之前」：她剛看完今日靈語，情緒是想多看一點，
-    此刻給一個免費、低門檻的下一步，比丟四個要付費的指南自然。
-    onClick 會把 URL 標記成 #line-click，讓漏斗節點 4 也能量測。 */}
+              {/* ── 結果頁出口（2026-11-21 Ula：Portaly 為主，購買要順、不要一直按）──
+    報告區塊放在 LINE 之前，當主要出口。每條線一張卡：卡片本身連到指南頁（看介紹），
+    下面一顆「直接買」直達該線入門商品的 Portaly 商品頁，跳過「進指南頁再往下滑 8～11 個螢幕找購買鈕」那一段（2026-11-21 手機實測）。
+    命理卡放回來：9/5 拿掉的理由（漏斗定稿「命盤線不主動推」）已在 9/26 由 Ula 改為「命理線也主推」而失效。
+    LINE 保留為次要出口（外框按鈕），延伸解讀與 A／B／C 分流照舊。
+    按鈕 onClick 都用 pushState 標記 #buy-<線>／#portaly-click／#line-click，讓 Cloudflare SPA 模式量得到（不要改成 replaceState）。 */}
               <div style={{...C(), border:`1px solid ${S.color}33`, background:`${S.glow}0a`}}>
+                <div style={{fontSize:12, color:S.color, marginBottom:10, letterSpacing:1}}>
+                  ✦ 想把結果用在關係裡嗎？
+                </div>
+                <p style={{margin:"0 0 6px", fontSize:15, lineHeight:1.9, color:"rgba(255,255,255,0.85)"}}>
+                  先選你現在最想看懂的那一段，可以直接買，也可以先看介紹。
+                </p>
+                <p style={{margin:"0 0 14px", fontSize:12.5, lineHeight:1.7, color:"rgba(255,255,255,0.5)"}}>
+                  紓壓手冊只要你自己的型號，結帳時型號填 <b style={{color:"rgba(255,255,255,0.85)"}}>{mbtiType}</b> 就好。想看你和對方之間的互動，點「看介紹」看標準版和 PRO 版。
+                </p>
+              {/* 顏色：前三張沿用原卡；命理沿用 9/5 移除前的原卡 #C9A24B。「直接買」＝各線的入門商品（紓壓手冊只要自己的型號；命盤入門版只要生辰）。 */}
+              {[
+                {k:"parenting", icon:"👨‍👩‍👧", title:"靈魂親子指南", desc:"256種親子組合 · 今天就能用的對話腳本", c:"#e8a840", rgb:"212,136,42", bg:0.08, bd:0.2, guide:"https://parenting.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/yPj00l8UoDjGYtEYWQ8M", item:"親子紓壓手冊 NT$190"},
+                {k:"work", icon:"⚔️", title:"靈魂職場指南", desc:"256種職場組合 · 讀懂主管同事的大腦邏輯", c:"#00c4a0", rgb:"0,196,160", bg:0.07, bd:0.18, guide:"https://work.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/5rR6avXfB4A2d688X6jf", item:"職場紓壓手冊 NT$190"},
+                {k:"love", icon:"💕", title:"靈魂情感指南", desc:"你們的關係密碼 · 讀懂彼此的愛的語言", c:"#F472B6", rgb:"244,114,182", bg:0.07, bd:0.18, guide:"https://love.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/0mGNQ8hI7cCtBWijg1lv", item:"情侶紓壓手冊 NT$190"},
+                {k:"mingli", icon:"🔮", title:"靈魂命理排盤", desc:"換一個系統，看見生命裡反覆出現的線索", c:"#C9A24B", rgb:"201,162,75", bg:0.08, bd:0.2, guide:"https://mingli.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/38pAPFfnifEeYbwcshKe", item:"命盤入門版 NT$780"},
+              ].map(x=>(
+                <div key={x.k} style={{background:`rgba(${x.rgb},${x.bg})`,border:`1px solid rgba(${x.rgb},${x.bd})`,borderRadius:12,padding:"14px 16px",marginBottom:8}}>
+                  <a href={x.guide} style={{display:"flex",alignItems:"center",gap:12,textDecoration:"none",cursor:"pointer"}}>
+                    <span style={{fontSize:22,flexShrink:0}}>{x.icon}</span>
+                    <div style={{flex:1}}>
+                      <div style={{color:x.c,fontWeight:700,fontSize:14,marginBottom:2}}>{x.title}</div>
+                      <div style={{color:"rgba(255,255,255,0.5)",fontSize:12,lineHeight:1.5,fontFamily:"sans-serif"}}>{x.desc}</div>
+                    </div>
+                    <span style={{color:`rgba(${x.rgb},0.85)`,fontSize:12,flexShrink:0,fontFamily:"sans-serif"}}>看介紹 →</span>
+                  </a>
+                  <a href={x.buy} target="_blank" rel="noopener"
+                     onClick={()=>{ if(typeof history!=="undefined") history.pushState(null,"","#buy-"+x.k); }}
+                     style={{display:"block",marginTop:12,padding:"11px 14px",textAlign:"center",background:x.c,color:"#0b0716",borderRadius:10,fontSize:14,fontWeight:700,textDecoration:"none",minHeight:44,boxSizing:"border-box"}}>
+                    直接買：{x.item}
+                  </a>
+                </div>
+              ))}
+                <a href="https://portaly.cc/souluniverse" target="_blank" rel="noopener"
+                   onClick={()=>{ if(typeof history!=="undefined") history.pushState(null,"","#portaly-click"); }}
+                   style={{display:"block", textAlign:"center", padding:"12px 20px", marginTop:6,
+                           background:"transparent", color:"rgba(255,255,255,0.85)", border:"1px solid rgba(255,255,255,0.25)", borderRadius:12,
+                           fontSize:15, fontWeight:700, textDecoration:"none", minHeight:48, boxSizing:"border-box"}}>
+                  到 Portaly 看全部報告
+                </a>
+              </div>
+
+              <div style={{...C(), background:`${S.glow}0a`}}>
                 <div style={{fontSize:12, color:S.color, marginBottom:10, letterSpacing:1}}>
                   ✦ 想把結果再往下看一層嗎？
                 </div>
@@ -1334,9 +1399,9 @@ function SoulApp() {
                 </ul>
                 <a href="https://line.me/R/ti/p/@555ynysz" target="_blank" rel="noopener"
                    onClick={()=>{ if(typeof history!=="undefined") history.pushState(null,"","#line-click"); }}
-                   style={{display:"block", textAlign:"center", padding:"14px 20px",
-                           background:S.color, color:"#0b0716", borderRadius:12,
-                           fontSize:16, fontWeight:700, textDecoration:"none", minHeight:48}}>
+                   style={{display:"block", textAlign:"center", padding:"12px 20px",
+                           background:"transparent", color:S.color, border:`1.5px solid ${S.color}`, borderRadius:12,
+                           fontSize:15, fontWeight:700, textDecoration:"none", minHeight:48, boxSizing:"border-box"}}>
                   加入 LINE，領取延伸解讀
                 </a>
                 <p style={{margin:"10px 0 0", fontSize:12, lineHeight:1.7, color:"rgba(255,255,255,0.5)", textAlign:"center"}}>
@@ -1344,34 +1409,6 @@ function SoulApp() {
                   LINE 可用來接收類型延伸內容、相關工具，也可用於客服與必要聯繫。
                 </p>
               </div>
-
-              <div style={{fontSize:11,color:"rgba(255,255,255,0.5)",textAlign:"center",letterSpacing:"0.15em",marginBottom:10,fontFamily:"sans-serif"}}>✦ 想把結果用在關係裡，可以看看這些指南 ✦</div>
-              <a href="https://parenting.souluniverse.app" style={{display:"flex",alignItems:"center",gap:12,background:"rgba(212,136,42,0.08)",border:"1px solid rgba(212,136,42,0.2)",borderRadius:12,padding:"14px 16px",marginBottom:8,textDecoration:"none",cursor:"pointer"}}>
-                <span style={{fontSize:22,flexShrink:0}}>👨‍👩‍👧</span>
-                <div style={{flex:1}}>
-                  <div style={{color:"#e8a840",fontWeight:700,fontSize:14,marginBottom:2}}>靈魂親子指南</div>
-                  <div style={{color:"rgba(255,255,255,0.5)",fontSize:12,lineHeight:1.5,fontFamily:"sans-serif"}}>256種親子組合 · 今天就能用的對話腳本</div>
-                </div>
-                <span style={{color:"rgba(212,136,42,0.85)",fontSize:12,flexShrink:0,fontFamily:"sans-serif"}}>了解 →</span>
-              </a>
-              <a href="https://work.souluniverse.app" style={{display:"flex",alignItems:"center",gap:12,background:"rgba(0,196,160,0.07)",border:"1px solid rgba(0,196,160,0.18)",borderRadius:12,padding:"14px 16px",marginBottom:8,textDecoration:"none",cursor:"pointer"}}>
-                <span style={{fontSize:22,flexShrink:0}}>⚔️</span>
-                <div style={{flex:1}}>
-                  <div style={{color:"#00c4a0",fontWeight:700,fontSize:14,marginBottom:2}}>靈魂職場指南</div>
-                  <div style={{color:"rgba(255,255,255,0.5)",fontSize:12,lineHeight:1.5,fontFamily:"sans-serif"}}>256種職場組合 · 讀懂主管同事的大腦邏輯</div>
-                </div>
-                <span style={{color:"rgba(0,196,160,0.85)",fontSize:12,flexShrink:0,fontFamily:"sans-serif"}}>了解 →</span>
-              </a>
-              <a href="https://love.souluniverse.app" style={{display:"flex",alignItems:"center",gap:12,background:"rgba(244,114,182,0.07)",border:"1px solid rgba(244,114,182,0.18)",borderRadius:12,padding:"14px 16px",textDecoration:"none",cursor:"pointer"}}>
-                <span style={{fontSize:22,flexShrink:0}}>💕</span>
-                <div style={{flex:1}}>
-                  <div style={{color:"#F472B6",fontWeight:700,fontSize:14,marginBottom:2}}>靈魂情感指南</div>
-                  <div style={{color:"rgba(255,255,255,0.5)",fontSize:12,lineHeight:1.5,fontFamily:"sans-serif"}}>你們的關係密碼 · 讀懂彼此的愛的語言</div>
-                </div>
-                <span style={{color:"rgba(244,114,182,0.85)",fontSize:12,flexShrink:0,fontFamily:"sans-serif"}}>了解 →</span>
-              </a>
-              {/* 命理入口已於 2026-09-05 移除（結果頁）。她剛做完測驗，
-                  這一刻按漏斗定稿只該有一個出口：加 LINE 領延伸解讀。 */}
             </div>
             <button onClick={()=>setPage("home")} className="bh" style={B("rgba(255,255,255,0.07)",{border:"1px solid rgba(255,255,255,0.15)",marginBottom:40})}>← 返回首頁</button>
           </div>
