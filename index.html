@@ -892,166 +892,212 @@ function SoulApp() {
 
   // ── HOME ──────────────────────────────────────────────────────────────────────
   // ── SHARE CARD ────────────────────────────────────────────────────────────────
-  const drawShareCard = (canvas, style) => {
-    const ctx = canvas.getContext("2d");
-    const W = 1080, H = 1080;
+  // 2026-11-23 漏斗補洞：改成直式 1080×1920（限時動態、LINE、Threads 都能直接用）。
+  // 卡上只有「型號＋原型名」（10/3 決策，子型代碼不上卡），右下角 Soul Universe 浮水印。
+  // 星星改用依型號固定的亂數：預覽和存下來的是同一張（原本每畫一次星星就換位置）。
+  // 原型名用頁面已載入的 Noto Serif TC 畫；字型 2.5 秒內沒到就用系統字，不讓按鈕卡住。
+  const CARD_W = 1080, CARD_H = 1920;
+  const CARD_URL = "air6030i-star.github.io/soul-test";
+
+  // 原型名最長 19 字，一行放不下就拆兩行：優先拆在靠近中間的「的」後面，找不到就對半拆
+  const splitTitle = (ctx, text, maxW) => {
+    if (!text || ctx.measureText(text).width <= maxW) return [text];
+    const chars = [...text], mid = chars.length / 2;
+    let cut = Math.ceil(mid), best = 99;
+    chars.forEach((c, i) => { if (c === "的" && Math.abs(i + 1 - mid) <= 4 && Math.abs(i + 1 - mid) < best) { best = Math.abs(i + 1 - mid); cut = i + 1; } });
+    return [chars.slice(0, cut).join(""), chars.slice(cut).join("")];
+  };
+
+  const drawShareCard = async (canvas, style) => {
+    const W = CARD_W, H = CARD_H;
     canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
     const isDark = style === "dark";
     const color = S ? SOULS[mbtiType].color : "#8B7CF6";
-    const glow = S ? S.glow : "#8B7CF6";
+    const glow = S ? SOULS[mbtiType].glow : "#8B7CF6";
+    // E13：深底用較亮的版本；淺底用較深的 glow 色，黃、淺綠、灰這幾型在淺底才看得清楚
+    const codeColor = isDark ? (READABLE_COLOR[mbtiType] || color) : glow;
     const emoji = S ? S.emoji : "🔮";
-    const soulName = soulTitleOf(mbtiType, subtype);   // DB 原型名（10/3 決策）；不再用舊 16 型總名
-    const enName = "";
-    const nick = "";   // B＋：不上子型描述
-    const desc = "";
-    const rare = ST ? ST.rare : "";
-    const typeCode = mbtiType || "";   // 對外只顯示型號；OH/OL 等子類型代碼純後台，不上分享卡
+    const soulName = soulTitleOf(mbtiType, subtype);   // DB 原型名（10/3 決策）
+    const typeCode = mbtiType || "";   // 對外只顯示型號；子型代碼純後台，不上分享卡
+
+    const serif = "'Noto Serif TC', 'Noto Serif', Georgia, serif";
+    const sans = "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+    try {
+      await Promise.race([
+        Promise.all([
+          document.fonts.load(`500 72px 'Noto Serif TC'`, soulName || "靈魂"),
+          document.fonts.load(`500 40px 'Noto Sans TC'`, "16型靈魂原型測驗你是哪一型免費"),
+        ]),
+        new Promise(r => setTimeout(r, 2500)),
+      ]);
+    } catch(e) {}
+
+    // 依型號＋風格固定的亂數（mulberry32）
+    let seed = [...(typeCode + style)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const rand = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
     if (isDark) {
-      // Dark background
       ctx.fillStyle = "#070510";
       ctx.fillRect(0, 0, W, H);
-      // Radial glow
-      const grad = ctx.createRadialGradient(W/2, 180, 0, W/2, 180, 600);
-      grad.addColorStop(0, glow + "44");
+      const grad = ctx.createRadialGradient(W/2, 720, 0, W/2, 720, 900);
+      grad.addColorStop(0, glow + "55");
       grad.addColorStop(1, "transparent");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
-      // Stars
       ctx.fillStyle = "white";
-      for (let i = 0; i < 80; i++) {
-        const x = Math.random()*W, y = Math.random()*H;
-        const r = Math.random()*2+0.5;
-        ctx.globalAlpha = Math.random()*0.5+0.1;
+      for (let i = 0; i < 140; i++) {
+        const x = rand()*W, y = rand()*H, r = rand()*2.2+0.5;
+        ctx.globalAlpha = rand()*0.5+0.1;
         ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
       }
       ctx.globalAlpha = 1;
-      // Top border accent
-      const topGrad = ctx.createLinearGradient(0,0,W,0);
-      topGrad.addColorStop(0,"transparent");
-      topGrad.addColorStop(0.5, color);
-      topGrad.addColorStop(1,"transparent");
-      ctx.strokeStyle = topGrad; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.stroke();
     } else {
-      // Light background
       const lgBg = ctx.createLinearGradient(0, 0, W, H);
       lgBg.addColorStop(0, "#fdf6ff");
       lgBg.addColorStop(0.5, "#f0e8ff");
       lgBg.addColorStop(1, "#ffeef8");
       ctx.fillStyle = lgBg;
       ctx.fillRect(0, 0, W, H);
-      // Soft glow center
-      const glowL = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, 500);
-      glowL.addColorStop(0, color + "22");
+      const glowL = ctx.createRadialGradient(W/2, 760, 0, W/2, 760, 760);
+      glowL.addColorStop(0, color + "2a");
       glowL.addColorStop(1, "transparent");
       ctx.fillStyle = glowL;
       ctx.fillRect(0, 0, W, H);
-      // Decorative corner circles
       ctx.globalAlpha = 0.08;
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(0, 0, 300, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(W, H, 350, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 380, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W, H, 460, 0, Math.PI*2); ctx.fill();
       ctx.globalAlpha = 1;
     }
 
-    const txtMain = isDark ? "white" : "#1a0a2e";
-    const txtSub = isDark ? "rgba(255,255,255,0.5)" : "rgba(60,20,80,0.5)";
-    const txtMid = isDark ? "rgba(255,255,255,0.75)" : "rgba(60,20,80,0.75)";
-
-    // App title top
+    const txtMain = isDark ? "rgba(255,255,255,0.95)" : "#1a0a2e";
+    const txtSub = isDark ? "rgba(255,255,255,0.5)" : "rgba(60,20,80,0.55)";
+    const spaced = (px) => { try { ctx.letterSpacing = px; } catch(e) {} };
     ctx.textAlign = "center";
-    ctx.font = "32px Georgia, serif";
-    ctx.fillStyle = isDark ? "rgba(139,124,246,0.6)" : color + "aa";
-    ctx.fillText("16 型靈魂原型測驗  ·  Soul Universe", W/2, 70);
+    ctx.textBaseline = "alphabetic";
 
-    // Emoji
-    ctx.font = "160px serif";
-    ctx.fillText(emoji, W/2, 270);
+    // 測驗名
+    spaced("8px");
+    ctx.font = `500 38px ${sans}`;
+    ctx.fillStyle = isDark ? "rgba(167,139,250,0.8)" : glow + "cc";
+    ctx.fillText("16 型靈魂原型測驗", W/2, 290);
+    spaced("0px");
 
-    // Type code
-    ctx.font = "bold 96px 'Courier New', monospace";
-    ctx.fillStyle = color;
-    ctx.fillText(typeCode, W/2, 390);
+    // 代表符號
+    ctx.font = "240px serif";
+    ctx.fillText(emoji, W/2, 650);
 
-    // Soul name
-    // 原型名最長約 19 字：放不下 960px 就縮小字級（最小 36px），不超出畫布
-    let nameSize = 64;
-    ctx.font = `bold ${nameSize}px Georgia, serif`;
-    while (nameSize > 36 && ctx.measureText(soulName).width > 960) { nameSize -= 2; ctx.font = `bold ${nameSize}px Georgia, serif`; }
+    // 型號
+    ctx.font = "bold 200px 'Courier New', monospace";
+    ctx.fillStyle = codeColor;
+    ctx.fillText(typeCode, W/2, 920);
+
+    // 分隔線
+    ctx.strokeStyle = isDark ? "rgba(255,255,255,0.16)" : glow + "44";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(W/2 - 120, 990); ctx.lineTo(W/2 + 120, 990); ctx.stroke();
+
+    // 原型名（最多兩行，兩行都放不下才縮字，最小 56px）
+    let nameSize = 72, lines;
+    for (;;) {
+      ctx.font = `500 ${nameSize}px ${serif}`;
+      lines = splitTitle(ctx, soulName, 900);
+      if (nameSize <= 56 || lines.every(l => ctx.measureText(l).width <= 900)) break;
+      nameSize -= 2;
+    }
     ctx.fillStyle = txtMain;
-    ctx.fillText(soulName, W/2, 480);
+    const lineH = Math.round(nameSize * 1.45);
+    const nameTop = lines.length === 1 ? 1130 : 1100;
+    lines.forEach((l, i) => ctx.fillText(l, W/2, nameTop + i * lineH));
 
-    // Divider
-    ctx.strokeStyle = isDark ? "rgba(255,255,255,0.12)" : color + "44";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(W/2 - 180, 510); ctx.lineTo(W/2 + 180, 510);
-    ctx.stroke();
+    // 邀請
+    ctx.font = `500 44px ${sans}`;
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.82)" : "rgba(26,10,46,0.82)";
+    ctx.fillText("你是哪一型？", W/2, 1520);
+    ctx.font = `400 30px ${sans}`;
+    ctx.fillStyle = txtSub;
+    ctx.fillText(`免費測驗 · ${CARD_URL}`, W/2, 1582);
 
-    // Nick
-    ctx.font = "40px Georgia, serif";
-    ctx.fillStyle = isDark ? color : color;
-    ctx.fillText(nick, W/2, 570);
-
-    // Desc (word wrap)
-    ctx.font = "italic 38px Georgia, serif";
-    ctx.fillStyle = txtMid;
-    const maxW = 860;
-    const words = desc.split("");
-    let line = "「", y = 640;
-    if (desc) {
-    for (let i = 0; i < words.length; i++) {
-      const test = line + words[i];
-      if (ctx.measureText(test + "」").width > maxW && line.length > 1) {
-        ctx.fillText(line, W/2, y);
-        y += 52; line = words[i];
-      } else { line += words[i]; }
-    }
-    ctx.fillText(line + "」", W/2, y);
-    }
-
-
-    // Bottom URL
-    ctx.font = "28px 'Courier New', monospace";
-    ctx.fillStyle = isDark ? "rgba(255,255,255,0.2)" : color + "66";
-    ctx.fillText("air6030i-star.github.io/soul-test", W/2, H - 50);
+    // 浮水印（右下角；高度避開限時動態底部的回覆列）
+    ctx.textAlign = "right";
+    ctx.font = "italic 40px Georgia, serif";
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.6)" : "rgba(60,20,80,0.55)";
+    ctx.fillText("✦ Soul Universe", W - 64, H - 150);
+    ctx.textAlign = "center";
   };
 
-  const downloadCard = () => {
-    const canvas = document.createElement("canvas");
-    drawShareCard(canvas, shareStyle);
+  // 存成 JPEG：PNG 一張 1.4–2MB，JPEG 約十分之一，手機分享和下載都快
+  const cardFileName = () => `靈魂原型-${mbtiType}.jpg`;
+  // 手機（觸控）且瀏覽器能分享圖片檔：叫出系統分享選單；其餘（電腦、不支援的 App 內建瀏覽器）直接下載
+  const canShareFiles = () => {
+    try {
+      const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      return touch && !!navigator.canShare && navigator.canShare({files:[new File([""], "t.jpg", {type:"image/jpeg"})]});
+    } catch(e) { return false; }
+  };
+  const saveBlob = (blob) => {
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.download = `靈魂原型-${mbtiType}.png`;
-    a.href = canvas.toDataURL("image/png");
-    a.click();
+    a.download = cardFileName();
+    a.href = url;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
 
+  // ShareModal 每次 SoulApp 重畫都會重新掛載（例如按「複製文字」），畫好的圖卡存在這裡，不用重畫
+  const cardCache = React.useRef({});
   const ShareModal = () => {
-    const previewRef = React.useRef(null);
+    const cardKey = `${mbtiType}-${subtype}-${shareStyle}`;
+    const [card, setCard] = useState(() => cardCache.current[cardKey] || null);   // {blob, url}
+    const [note, setNote] = useState("");
+    const shareMode = canShareFiles();
     useEffect(() => {
-      if (previewRef.current) drawShareCard(previewRef.current, shareStyle);
-    }, [shareStyle]);
+      if (cardCache.current[cardKey]) { setCard(cardCache.current[cardKey]); return; }
+      let alive = true;
+      const cv = document.createElement("canvas");
+      drawShareCard(cv, shareStyle).then(() => cv.toBlob(b => {
+        if (!b) return;
+        const made = {blob:b, url:URL.createObjectURL(b)};
+        cardCache.current[cardKey] = made;
+        if (alive) setCard(made);
+      }, "image/jpeg", 0.92));
+      return () => { alive = false; };
+    }, [cardKey]);
+    // 圖卡先在背景畫好，按下去時直接交給系統分享（Safari 要求分享要緊接在點擊之後）
+    const onSave = () => {
+      if (!card) return;
+      if (shareMode) {
+        const file = new File([card.blob], cardFileName(), {type:"image/jpeg"});
+        navigator.share({files:[file], text:"你是哪一型？免費測驗：https://air6030i-star.github.io/soul-test/"})
+          .catch(e => { if (e && e.name !== "AbortError") { saveBlob(card.blob); setNote("這個瀏覽器不能直接分享，已改成下載；也可以長按上面的圖卡存到相簿。"); } });
+      } else {
+        saveBlob(card.blob);
+        setNote("已下載。手機也可以長按上面的圖卡存到相簿。");
+      }
+    };
     return (
       <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.88)",zIndex:999,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:16}} onClick={()=>setShowShare(false)}>
         <div style={{width:"100%",maxWidth:420,display:"flex",flexDirection:"column",height:"100%",maxHeight:"100vh"}} onClick={e=>e.stopPropagation()}>
           {/* Top bar */}
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 4px",flexShrink:0}}>
             <div style={{fontWeight:700,fontSize:17}}>🎴 分享我的靈魂原型</div>
-            <button onClick={()=>setShowShare(false)} style={{background:"rgba(255,255,255,0.1)",border:"none",color:"white",width:32,height:32,borderRadius:"50%",cursor:"pointer",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
+            <button onClick={()=>setShowShare(false)} aria-label="關閉" style={{background:"rgba(255,255,255,0.1)",border:"none",color:"white",width:44,height:44,borderRadius:"50%",cursor:"pointer",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
           </div>
           {/* Style toggle */}
           <div style={{display:"flex",gap:8,marginBottom:12,flexShrink:0}}>
             {[{k:"dark",label:"🌌 暗黑宇宙"},{k:"light",label:"✨ 明亮清新"}].map(s=>(
-              <button key={s.k} onClick={()=>setShareStyle(s.k)} style={{flex:1,padding:"10px 8px",background:shareStyle===s.k?"rgba(139,124,246,0.25)":"rgba(255,255,255,0.05)",border:`1px solid ${shareStyle===s.k?"rgba(139,124,246,0.6)":"rgba(255,255,255,0.1)"}`,borderRadius:10,color:shareStyle===s.k?"white":"rgba(255,255,255,0.5)",fontSize:14,cursor:"pointer",fontWeight:shareStyle===s.k?700:400,transition:"all 0.2s"}}>{s.label}</button>
+              <button key={s.k} onClick={()=>setShareStyle(s.k)} style={{flex:1,padding:"10px 8px",minHeight:44,background:shareStyle===s.k?"rgba(139,124,246,0.25)":"rgba(255,255,255,0.05)",border:`1px solid ${shareStyle===s.k?"rgba(139,124,246,0.6)":"rgba(255,255,255,0.1)"}`,borderRadius:10,color:shareStyle===s.k?"white":"rgba(255,255,255,0.5)",fontSize:14,cursor:"pointer",fontWeight:shareStyle===s.k?700:400,transition:"all 0.2s"}}>{s.label}</button>
             ))}
           </div>
-          {/* Full screen preview */}
-          <div style={{flex:1,borderRadius:16,overflow:"hidden",boxShadow:"0 0 40px rgba(0,0,0,0.6)",marginBottom:12}}>
-            <canvas ref={previewRef} style={{width:"100%",height:"100%",display:"block",objectFit:"contain"}}/>
+          {/* 預覽用 <img>：手機長按就能存到相簿（canvas 不行） */}
+          <div style={{flex:1,minHeight:0,display:"flex",alignItems:"center",justifyContent:"center",marginBottom:12}}>
+            {card
+              ? <img src={card.url} alt={`${mbtiType} ${soulTitleOf(mbtiType, subtype)} 分享圖卡`} style={{maxWidth:"100%",maxHeight:"100%",aspectRatio:"9 / 16",objectFit:"contain",borderRadius:16,boxShadow:"0 0 40px rgba(0,0,0,0.6)",display:"block"}}/>
+              : <div style={{color:"rgba(255,255,255,0.5)",fontSize:14}}>圖卡準備中…</div>}
           </div>
-          <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",textAlign:"center",marginBottom:10,flexShrink:0}}>長按卡片截圖，或點下方下載</div>
-          <button onClick={downloadCard} className="bh" style={B("linear-gradient(135deg,#8B7CF6,#F472B6)",{marginBottom:8,flexShrink:0,color:"#0b0716"})}>⬇️ 下載分享卡片</button>
+          <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",textAlign:"center",marginBottom:10,flexShrink:0}}>{note || (shareMode ? "點下面分享到限動、LINE，或長按圖卡存到相簿" : "直式圖卡，可以直接當限時動態或貼到 LINE")}</div>
+          <button onClick={onSave} disabled={!card} className="bh" style={B("linear-gradient(135deg,#8B7CF6,#F472B6)",{marginBottom:8,flexShrink:0,color:"#0b0716",opacity:card?1:0.6})}>{shareMode ? "📤 分享圖卡" : "⬇️ 下載圖卡"}</button>
           <button onClick={()=>{
             const soul = S ? `${mbtiType} ${soulTitleOf(mbtiType, subtype)}`.trim() : mbtiType;
             const daily = GENERIC_REFLECT.remind[di];
@@ -1353,10 +1399,11 @@ function SoulApp() {
                 <p style={{margin:"0 0 14px", fontSize:12.5, lineHeight:1.7, color:"rgba(255,255,255,0.5)"}}>
                   紓壓手冊只要你自己的型號，結帳時型號填 <b style={{color:"rgba(255,255,255,0.85)"}}>{mbtiType}</b> 就好。想看你和對方之間的互動，點「看介紹」看標準版和 PRO 版。
                 </p>
-              {/* 顏色：前三張沿用原卡；命理沿用 9/5 移除前的原卡 #C9A24B。「直接買」＝各線的入門商品（紓壓手冊只要自己的型號；命盤入門版只要生辰）。 */}
+              {/* 顏色：前三張沿用原卡；命理沿用 9/5 移除前的原卡 #C9A24B。「直接買」＝各線的入門商品（紓壓手冊只要自己的型號；命盤入門版只要生辰）。
+                  2026-11-23 Ula「照建議做」：職場排第一張（這兩週主打職場紓壓手冊），順序改成 職場→親子→情侶→命理。 */}
               {[
-                {k:"parenting", icon:"👨‍👩‍👧", title:"靈魂親子指南", desc:"256種親子組合 · 今天就能用的對話腳本", c:"#e8a840", rgb:"212,136,42", bg:0.08, bd:0.2, guide:"https://parenting.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/yPj00l8UoDjGYtEYWQ8M", item:"親子紓壓手冊 NT$190"},
                 {k:"work", icon:"⚔️", title:"靈魂職場指南", desc:"256種職場組合 · 讀懂主管同事的大腦邏輯", c:"#00c4a0", rgb:"0,196,160", bg:0.07, bd:0.18, guide:"https://work.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/5rR6avXfB4A2d688X6jf", item:"職場紓壓手冊 NT$190"},
+                {k:"parenting", icon:"👨‍👩‍👧", title:"靈魂親子指南", desc:"256種親子組合 · 今天就能用的對話腳本", c:"#e8a840", rgb:"212,136,42", bg:0.08, bd:0.2, guide:"https://parenting.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/yPj00l8UoDjGYtEYWQ8M", item:"親子紓壓手冊 NT$190"},
                 {k:"love", icon:"💕", title:"靈魂情感指南", desc:"你們的關係密碼 · 讀懂彼此的愛的語言", c:"#F472B6", rgb:"244,114,182", bg:0.07, bd:0.18, guide:"https://love.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/0mGNQ8hI7cCtBWijg1lv", item:"情侶紓壓手冊 NT$190"},
                 {k:"mingli", icon:"🔮", title:"靈魂命理排盤", desc:"換一個系統，看見生命裡反覆出現的線索", c:"#C9A24B", rgb:"201,162,75", bg:0.08, bd:0.2, guide:"https://mingli.souluniverse.app", buy:"https://portaly.cc/souluniverse/product/38pAPFfnifEeYbwcshKe", item:"命盤入門版 NT$780"},
               ].map(x=>(
