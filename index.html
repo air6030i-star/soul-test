@@ -11,7 +11,7 @@
     <meta property="og:image" content="https://souluniverse.app/assets/soul-universe-hero-minimal-characters.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:url" content="https://air6030i-star.github.io/soul-test/">
+    <meta property="og:url" content="https://test.souluniverse.app/">
     <meta property="og:site_name" content="靈魂宇宙 Soul Universe">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="16 型靈魂原型測驗｜免費自我探索 · Soul Universe">
@@ -897,7 +897,7 @@ function SoulApp() {
   // 星星改用依型號固定的亂數：預覽和存下來的是同一張（原本每畫一次星星就換位置）。
   // 原型名用頁面已載入的 Noto Serif TC 畫；字型 2.5 秒內沒到就用系統字，不讓按鈕卡住。
   const CARD_W = 1080, CARD_H = 1920;
-  const CARD_URL = "air6030i-star.github.io/soul-test";
+  const CARD_URL = "test.souluniverse.app";
 
   // 原型名最長 19 字，一行放不下就拆兩行：優先拆在靠近中間的「的」後面，找不到就對半拆
   const splitTitle = (ctx, text, maxW) => {
@@ -1069,7 +1069,7 @@ function SoulApp() {
       if (!card) return;
       if (shareMode) {
         const file = new File([card.blob], cardFileName(), {type:"image/jpeg"});
-        navigator.share({files:[file], text:"你是哪一型？免費測驗：https://air6030i-star.github.io/soul-test/"})
+        navigator.share({files:[file], text:"你是哪一型？免費測驗：https://test.souluniverse.app/"})
           .catch(e => { if (e && e.name !== "AbortError") { saveBlob(card.blob); setNote("這個瀏覽器不能直接分享，已改成下載；也可以長按上面的圖卡存到相簿。"); } });
       } else {
         saveBlob(card.blob);
@@ -1101,7 +1101,7 @@ function SoulApp() {
           <button onClick={()=>{
             const soul = S ? `${mbtiType} ${soulTitleOf(mbtiType, subtype)}`.trim() : mbtiType;
             const daily = GENERIC_REFLECT.remind[di];
-            const txt = `我剛測出我的靈魂原型是 ${soul} ✦\n\n「${daily.substring(0,40)}」\n\n你也來測測你的靈魂原型吧！🔮\nhttps://air6030i-star.github.io/soul-test/`;
+            const txt = `我剛測出我的靈魂原型是 ${soul} ✦\n\n「${daily.substring(0,40)}」\n\n你也來測測你的靈魂原型吧！🔮\nhttps://test.souluniverse.app/`;
             navigator.clipboard.writeText(txt).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2500);});
           }} className="bh" style={B(copied?"linear-gradient(135deg,#34D399,#059669)":"rgba(255,255,255,0.07)",{color:copied?"#0b0716":"white",border:"1px solid rgba(255,255,255,0.15)",marginBottom:8,flexShrink:0})}>
             {copied ? "✅ 已複製！貼到 LINE / WhatsApp 傳給朋友" : "📋 複製文字 → 分享給朋友"}
