@@ -647,6 +647,25 @@ const SOULS = {
 };
 
 const MBTI_KEYS = Object.keys(SOULS);
+// 職場耗電點（每型 1 個情境＋1 個方法，改寫自職場紓壓手冊；另外 2 個留在手冊）
+const WORK_ENERGY = {
+  INTJ: {"point": "你的力氣，常花在讓事情更有效率。", "scene": "花一小時開一場沒有結論的會，或跑一個大家都知道只是形式的流程。", "tip": "在行事曆留一段 90 分鐘，給最重要的那件事，當成跟自己開的會。"},
+  INTP: {"point": "你的力氣，常花在把事情想透。", "scene": "資料還沒看完，就被催著現在給答案。說出口的，總比心裡能想到的少一截。", "tip": "先說：「我想清楚再回你，下午三點給你答案。」給自己一段把話想完整的時間。"},
+  ENTJ: {"point": "你的力氣，常花在把事情推到終點。", "scene": "同一件事交代了三次，還是要你回頭追，最後乾脆自己做完。", "tip": "挑一件小事完全交出去，約好哪天看結果，中間讓對方用他的方法做。"},
+  ENTP: {"point": "你的力氣，常花在找更好的做法。", "scene": "規則明明有漏洞，你想討論，對方只回一句：「一直都是這樣。」", "tip": "提意見時，帶一個替代方案一起說。還在想的，先記下來，下次再提。"},
+  INFJ: {"point": "你的力氣，常花在感受現場的氣氛。", "scene": "會議一場接一場，你聽進去的除了內容，還有每個人的語氣和沉默。", "tip": "開完會，給自己 15 分鐘。手機放下，一個人待著，讓剛剛接收到的慢慢沉澱。"},
+  INFP: {"point": "你的力氣，常花在守住你相信的事。", "scene": "被交代一件你覺得會傷到人的事。事情做完了，心裡還卡著。", "tip": "把一直在腦子裡轉的那件事寫下來。寫完先放著，讓頭腦空一點。"},
+  ENFJ: {"point": "你的力氣，常花在照顧大家的狀態。", "scene": "團隊氣氛一僵，你就開始想怎麼圓場，試了幾次還是找不到方法。", "tip": "有人來訴苦時，先說：「我聽到了，你自己想怎麼做？」陪著他，答案留給他。"},
+  ENFP: {"point": "你的力氣，來自新鮮感和自由發揮。", "scene": "連續好幾天填一樣的表、回一樣的信，新點子一直沒有地方放。", "tip": "把答應過的事列出來，挑三件最重要的先做，其他先放進「之後再說」。"},
+  ISTJ: {"point": "你的力氣，常花在讓事情照計畫走。", "scene": "東西都準備好了，前一刻才說要改。", "tip": "花五分鐘寫兩行：「改變的是什麼」「不變的是什麼」。先從不變的那一行開始做。"},
+  ISFJ: {"point": "你的力氣，常花在默默把事情照顧好。", "scene": "細節都是你補好的，會議上沒有人提起，你也想不到怎麼說出口。", "tip": "完成一件事，就跟一個人說一聲：「這個我整理好了。」讓你的用心被看見。"},
+  ESTJ: {"point": "你的力氣，常花在讓事情準時完成。", "scene": "說好今天交的東西，追了三次才拿到，追進度比自己做還花時間。", "tip": "拿一張紙分兩欄：「我負責的」和「他負責的」。今天先顧好第一欄。"},
+  ESFJ: {"point": "你的力氣，常花在維持大家的和氣。", "scene": "有人當面直接說你哪裡沒做好。話只有一句，你想了一整個下午。", "tip": "給這件事一個期限：「三天後還在意，我再去聊。」這三天，先把心思還給自己。"},
+  ISTP: {"point": "你的力氣，常花在守住自己做事的空間。", "scene": "事情正做到一半，每隔一小時就有人來問進度。", "tip": "先約好時間：「我四點給你更新。」這段時間，專心把事情做完。"},
+  ISFP: {"point": "你的力氣，常花在跟上別人的節奏。", "scene": "會議上突然被點名：「你覺得呢？」想法還在成形，大家已經在等你回答。", "tip": "從輕鬆的場合開始練習說意見，例如先說出你中午想吃哪一家。"},
+  ESTP: {"point": "你的力氣，最適合用在現場解決問題。", "scene": "想趕快動手，卻要先填表、寫報告。", "tip": "把雜事集中在一個時段，一口氣做完，剩下的時間留給現場。"},
+  ESFP: {"point": "你的力氣，來自跟人的互動。", "scene": "一個人對著電腦做了一整天，做得好不好，沒有人回一句話。", "tip": "把工作切成幾小段，每完成一段就打個勾，再找人聊五分鐘。"}
+};
 const GENERIC_REFLECT = { // B＋（2026-10-07 Ula）：從既有語錄挑選的通用句，對所有人相同，依星期輪替；不是依作答推算
   remind:["不需要所有人都懂你，需要你懂自己。","今天允許自己不確定，然後還是去做。","你默默在乎的事，值得被說出來。","完成一件事比開始十件事更讓人相信你。","今天允許自己被感謝，不要說沒什麼。","你照顧好自己，才能持續照顧別人。","你在乎別人，也要在乎自己足夠被照顧。"],
   act:["今天主動問一個人：你還好嗎？","今天完成一件你一直拖著的事。","今天做一件讓自己感覺踏實的事。","今天為你最重要的關係做一件小事。","今天主動說出一件你欣賞某人的事。","今天做一件只為了讓自己開心的事。","今天告訴一個人你也需要他的陪伴。"],
@@ -1365,6 +1384,28 @@ function SoulApp() {
               <div style={{color:"rgba(255,255,255,0.88)",fontSize:17,fontWeight:700,lineHeight:1.5,marginTop:10}}>{soulTitleOf(mbtiType, subtype)}</div>
             </div>
 
+            {/* 職場耗電點：依型號顯示，放在每日語句上面 */}
+            {WORK_ENERGY[mbtiType] && (
+            <div data-work-card style={{...C({padding:20}),border:"1px solid rgba(0,196,160,0.35)",background:"rgba(0,196,160,0.07)",marginBottom:18}}>
+              <div style={{fontSize:13,color:"#00c4a0",fontWeight:700,marginBottom:8,letterSpacing:1}}>你在職場的耗電點</div>
+              <p style={{margin:"0 0 16px",fontSize:18,fontWeight:700,lineHeight:1.6,color:"rgba(255,255,255,0.95)"}}>{WORK_ENERGY[mbtiType].point}</p>
+              <div style={{fontSize:13,color:"#00c4a0",marginBottom:4}}>最耗電的情境</div>
+              <p style={{margin:"0 0 14px",fontSize:16,lineHeight:1.8,color:"rgba(255,255,255,0.85)"}}>{WORK_ENERGY[mbtiType].scene}</p>
+              <div style={{fontSize:13,color:"#00c4a0",marginBottom:4}}>今天可以試試</div>
+              <p style={{margin:"0 0 14px",fontSize:16,lineHeight:1.8,color:"rgba(255,255,255,0.85)"}}>{WORK_ENERGY[mbtiType].tip}</p>
+              <p style={{margin:"0 0 16px",fontSize:13,lineHeight:1.7,color:"rgba(255,255,255,0.6)"}}>這是同型的人常見的情況，挑像你的部分看就好。</p>
+              <div style={{borderTop:"1px solid rgba(255,255,255,0.12)",paddingTop:14}}>
+                <p style={{margin:"0 0 12px",fontSize:15,lineHeight:1.8,color:"rgba(255,255,255,0.85)"}}>另外兩個耗電情境、聽到讓你退讓的話可以怎麼回，還有 7 天練習，都在《職場紓壓手冊》<b>{mbtiType}</b> 版。12 頁 PDF，NT$190。</p>
+                <a href="https://portaly.cc/souluniverse/product/5rR6avXfB4A2d688X6jf" target="_blank" rel="noopener"
+                   onClick={()=>{ if(typeof history!=="undefined") history.pushState(null,"","#buy-work-top"); }}
+                   style={{display:"block",padding:"13px 14px",textAlign:"center",background:"#00c4a0",color:"#0b0716",borderRadius:10,fontSize:16,fontWeight:700,textDecoration:"none",minHeight:48,boxSizing:"border-box"}}>
+                  看我的職場紓壓手冊
+                </a>
+                <p style={{margin:"8px 0 0",fontSize:13,lineHeight:1.7,color:"rgba(255,255,255,0.6)",textAlign:"center"}}>手冊用型號對應，認 {mbtiType} 就對了。<br/>封面稱號會跟測驗結果不同。</p>
+              </div>
+            </div>
+            )}
+
             {/* B＋ 通用反思語句（不依型號或子型分配） */}
             <p style={{margin:"0 0 10px",fontSize:12.5,color:"rgba(255,255,255,0.5)",textAlign:"center",lineHeight:1.7}}>以下是每天換一次、給每個人的反思語句，不是依你的作答推算的結果。</p>
             <div style={{...C({padding:16}),border:`1px solid ${S.color}18`,marginBottom:10}}>
@@ -1437,7 +1478,7 @@ function SoulApp() {
                   ✦ 想把結果再往下看一層嗎？
                 </div>
                 <p style={{margin:"0 0 12px", fontSize:15, lineHeight:1.9, color:"rgba(255,255,255,0.85)"}}>
-                  上面那些每天都會換。加入 Soul Universe LINE，我會給你：
+                  想多看一點，可以加入 Soul Universe LINE，我會給你：
                 </p>
                 <ul style={{margin:"0 0 14px", paddingLeft:18, fontSize:14, lineHeight:2, color:"rgba(255,255,255,0.7)"}}>
                   <li>你的類型在關係裡最常出現的反應</li>
