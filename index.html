@@ -647,6 +647,25 @@ const SOULS = {
 };
 
 const MBTI_KEYS = Object.keys(SOULS);
+// 日常耗電點（每型 3 個標題，取自《看懂自己為什麼累》第 5～7 頁）
+const DAILY_ENERGY = {
+  ENFJ: ["他不開心，就像你沒做好", "好意被拒絕，想了好久", "大家散了，才發現自己很空"],
+  ENFP: ["什麼都想說好", "每天都一樣的日子", "熱情退掉以後，開始怪自己"],
+  ENTJ: ["一直是你在推著大家走", "想好好聊天，聊著聊著像在開會", "一停下來，就覺得在浪費時間"],
+  ENTP: ["聊得正開心，對方以為在吵架", "想得到五種做法，只能選一個", "身邊沒有人接得住你的話"],
+  ESFJ: ["他怪怪的，你猜了一整晚", "沒有回應，就覺得自己不夠好", "想讓每個人都滿意"],
+  ESFP: ["說了一件開心的事，沒有人接", "自己很難過，還在逗大家笑", "一問到以後，就覺得喘不過氣"],
+  ESTJ: ["最後都自己做完", "明明在幫忙，卻被說太兇", "沒有人問你累不累"],
+  ESTP: ["什麼事都要等", "你已經好了，他還在難過", "一安靜下來，就覺得哪裡不對"],
+  INFJ: ["把別人的心情帶回家", "看見了，卻說不清楚", "輪到自己時，說不出口"],
+  INFP: ["一句話，在心裡住了三天", "做著跟心裡不一樣的事", "想得很美，看到現實有點失落"],
+  INTJ: ["早就看到了，卻說不動大家", "明明很在乎，卻被說很冷", "標準放得很高，自己最先累"],
+  INTP: ["想好了，還要再講一遍", "安慰人的時候，說成了分析", "人在這裡，心思還在別的地方"],
+  ISFJ: ["你記得大家，沒有人記得問你", "說了沒關係，心裡有一點委屈", "有人想照顧你，你說不用了"],
+  ISFP: ["還在感覺，就被要一個答案", "不想吵架，先退了一步", "一直跟著別人的速度走"],
+  ISTJ: ["都排好了，突然說要改", "答應的事，好像只有你記得", "做了這麼多，對方卻說感覺不到"],
+  ISTP: ["做到一半，一直被打斷", "被要求馬上說感覺", "需要空間，又怕對方誤會"]
+};
 // 職場耗電點（每型 1 個情境＋1 個方法，改寫自職場紓壓手冊；另外 2 個留在手冊）
 const WORK_ENERGY = {
   INTJ: {"point": "你的力氣，常花在讓事情更有效率。", "scene": "花一小時開一場沒有結論的會，或跑一個大家都知道只是形式的流程。", "tip": "在行事曆留一段 90 分鐘，給最重要的那件事，當成跟自己開的會。"},
@@ -1384,6 +1403,28 @@ function SoulApp() {
               <div style={{color:"rgba(255,255,255,0.88)",fontSize:17,fontWeight:700,lineHeight:1.5,marginTop:10}}>{soulTitleOf(mbtiType, subtype)}</div>
             </div>
 
+            {/* 日常手冊：主要出口，放在型號正下方 */}
+            {DAILY_ENERGY[mbtiType] && (
+            <div data-daily-card style={{...C({padding:20}),border:"1px solid rgba(143,192,214,0.4)",background:"rgba(143,192,214,0.08)",marginBottom:18}}>
+              <div style={{fontSize:13,color:"#8fc0d6",fontWeight:700,marginBottom:8,letterSpacing:1}}>你平常的力氣，用到哪裡去了？</div>
+              <p style={{margin:"0 0 14px",fontSize:18,fontWeight:700,lineHeight:1.6,color:"rgba(255,255,255,0.95)"}}>{mbtiType} 常見的三個耗電點</p>
+              <ol style={{margin:"0 0 14px",padding:0,listStyle:"none"}}>
+                {DAILY_ENERGY[mbtiType].map((t,i)=>(
+                  <li key={i} style={{display:"flex",gap:12,padding:"10px 0",borderTop:"1px solid rgba(255,255,255,0.1)",fontSize:16,lineHeight:1.7,color:"rgba(255,255,255,0.88)"}}>
+                    <span style={{color:"#8fc0d6",fontWeight:700,flexShrink:0}}>{i+1}</span><span>{t}</span>
+                  </li>
+                ))}
+              </ol>
+              <p style={{margin:"0 0 14px",fontSize:15,lineHeight:1.8,color:"rgba(255,255,255,0.85)"}}>每一個是怎麼發生的、可以怎麼說，還有適合你的充電方式和五個小練習，都在《看懂自己為什麼累》<b>{mbtiType}</b> 版。12 頁 PDF，NT$190。</p>
+              <a href="https://portaly.cc/souluniverse/product/7c7V3wiKkEOMceSMDZds" target="_blank" rel="noopener"
+                 onClick={()=>{ if(typeof history!=="undefined") history.pushState(null,"","#buy-daily-top"); }}
+                 style={{display:"block",padding:"13px 14px",textAlign:"center",background:"#8fc0d6",color:"#0b0716",borderRadius:10,fontSize:16,fontWeight:700,textDecoration:"none",minHeight:48,boxSizing:"border-box"}}>
+                看我的那一本
+              </a>
+              <p style={{margin:"8px 0 0",fontSize:13,lineHeight:1.7,color:"rgba(255,255,255,0.6)",textAlign:"center"}}>結帳時型號填 {mbtiType} 就好。<br/>封面稱號會跟測驗結果不同，認四個字母就對了。</p>
+            </div>
+            )}
+
             {/* 職場耗電點：依型號顯示，放在每日語句上面 */}
             {WORK_ENERGY[mbtiType] && (
             <div data-work-card style={{...C({padding:20}),border:"1px solid rgba(0,196,160,0.35)",background:"rgba(0,196,160,0.07)",marginBottom:18}}>
@@ -1398,10 +1439,9 @@ function SoulApp() {
                 <p style={{margin:"0 0 12px",fontSize:15,lineHeight:1.8,color:"rgba(255,255,255,0.85)"}}>另外兩個耗電情境、聽到讓你退讓的話可以怎麼回，還有 7 天練習，都在《職場紓壓手冊》<b>{mbtiType}</b> 版。12 頁 PDF，NT$190。</p>
                 <a href="https://portaly.cc/souluniverse/product/5rR6avXfB4A2d688X6jf" target="_blank" rel="noopener"
                    onClick={()=>{ if(typeof history!=="undefined") history.pushState(null,"","#buy-work-top"); }}
-                   style={{display:"block",padding:"13px 14px",textAlign:"center",background:"#00c4a0",color:"#0b0716",borderRadius:10,fontSize:16,fontWeight:700,textDecoration:"none",minHeight:48,boxSizing:"border-box"}}>
-                  看我的職場紓壓手冊
+                   style={{display:"block",padding:"13px 14px",textAlign:"center",background:"transparent",color:"#00c4a0",border:"1.5px solid #00c4a0",borderRadius:10,fontSize:16,fontWeight:700,textDecoration:"none",minHeight:48,boxSizing:"border-box"}}>
+                  最累的是上班？看職場紓壓手冊
                 </a>
-                <p style={{margin:"8px 0 0",fontSize:13,lineHeight:1.7,color:"rgba(255,255,255,0.6)",textAlign:"center"}}>手冊用型號對應，認 {mbtiType} 就對了。<br/>封面稱號會跟測驗結果不同。</p>
               </div>
             </div>
             )}
